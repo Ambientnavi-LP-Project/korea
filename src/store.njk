@@ -753,7 +753,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     {% if resAvail %}<a href="{{ resHref }}"{% if resExt %} target="_blank" rel="noopener"{% endif %} class="header-reserve" data-ga-event="{{ resEvent }}" data-ga-location="header">Reserve</a>{% endif %}
   </header>
   <!-- HERO -->
-  <section class="hero">
+  <section class="hero" data-section="hero">
     <div class="hero-img"></div>
     <div class="hero-haze"></div>
     <div class="hero-veil"></div>
@@ -779,7 +779,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
   <!-- PHILOSOPHY -->
-  <section class="philosophy" id="philosophy">
+  <section class="philosophy" data-section="philosophy" id="philosophy">
     <div class="container">
       <p class="eyebrow reveal">Our Philosophy</p>
       <h2 class="section-title reveal">{{ (C.philosophy_title or "Three principles<br>One bowl") | safe }}</h2>
@@ -802,7 +802,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
   <!-- GALLERY -->
-  <section class="gallery" id="gallery">
+  <section class="gallery" data-section="gallery" id="gallery">
     <div class="container gallery-intro">
       <p class="eyebrow reveal">{{ C.gallery_eyebrow or "The Bowl" }}</p>
       <h2 class="section-title reveal">{{ C.gallery_title or "A study in detail" }}</h2>
@@ -822,7 +822,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     {% endif %}
   </section>
   <!-- HALAL -->
-  <section class="halal" id="halal">
+  <section class="halal" data-section="halal" id="halal">
     <div class="container">
       <div class="halal-emblem reveal">
         <div class="ar">حلال</div>
@@ -838,7 +838,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   {% if store.tripadvisor and store.tripadvisor.image %}
   {% set ta = store.tripadvisor %}
   <template data-hidden="tripadvisor">
-  <section class="tripadvisor" id="tripadvisor">
+  <section class="tripadvisor" data-section="tripadvisor" id="tripadvisor">
     <div class="ta-head">
       <p class="eyebrow reveal">Tripadvisor</p>
       <h2 class="ta-title reveal">{{ (ta.headline or "Our Ginza flagship store ranked <em>No.1</em> in the Gourmet &amp; Restaurant category in Tokyo on Tripadvisor.") | safe }}</h2>
@@ -863,7 +863,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </template>
   {% endif %}
   <!-- INFO -->
-  <section class="info" id="info">
+  <section class="info" data-section="info" id="info">
     <div class="container">
       <p class="eyebrow reveal">Restaurant Information</p>
       <h2 class="section-title reveal">Visit us in {{ store.city }}</h2>
@@ -872,7 +872,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         {% if store.tel_raw %}
         <div class="info-row">
           <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          <div class="info-text"><a href="tel:+{{ store.tel_raw }}" data-ga-event="tel_click">{{ store.tel_display }}</a></div>
+          <div class="info-text"><a href="tel:+{{ store.tel_raw }}" data-ga-event="tel_click" data-ga-location="info">{{ store.tel_display }}</a></div>
         </div>
         {% endif %}
         <div class="info-row">
@@ -920,7 +920,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
   <!-- RESERVE -->
-  <section class="reserve" id="reserve">
+  <section class="reserve" data-section="reserve" id="reserve">
     <div class="container">
       <p class="eyebrow reveal">Reservations</p>
       <h2 class="reserve-title reveal">A seat at the table<br>awaits you</h2>
@@ -934,7 +934,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
   <!-- FOOTER -->
-  <footer>
+  <footer data-section="footer">
     <div class="footer-name">{{ store.name_full_en }}</div>
     {% if C.footer_note %}<p>{{ C.footer_note }}</p>{% endif %}
     <p>© {{ store.name_full_en }}. All rights reserved.</p>
@@ -996,14 +996,54 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if (typeof ttq === 'object' && ttq.track) ttq.track(name === 'reserve_click' ? 'SubmitForm' : 'Contact', label);
   }, true);
 })();
-// GTMへのイベント送信（store/channelなどのパラメータはGTM側でURLから解決するため、ここでは組み立てない）
+// GTMへのイベント送信（店舗・エリア・ボタン位置を一緒に送る。GA4(all) の登録済みディメンション brand / store_name / store_area / channel / event_label に対応）
 (function(){
   window.dataLayer = window.dataLayer || [];
   document.addEventListener('click', function(e){
     var el = e.target.closest('[data-ga-event]');
     if (!el) return;
-    window.dataLayer.push({ event: el.getAttribute('data-ga-event') });
+    window.dataLayer.push({
+      event: el.getAttribute('data-ga-event'),
+      event_label: el.getAttribute('data-ga-location') || '',
+      store_name: '{{ store.slug }}',
+      store_area: '{{ store.region }}',
+      brand: 'korea',
+      channel: 'default'
+    });
   }, true);
+})();
+// セクション到達計測：data-section を持つ要素が画面に入ったら1ページ表示につき1回だけ送る
+// GA4: section_view（event_label=セクション名）／Clarity: カスタムイベント section_<名前>
+(function(){
+  if (!('IntersectionObserver' in window)) return;
+  window.dataLayer = window.dataLayer || [];
+  var seen = {};
+  function onSeen(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      var name = en.target.getAttribute('data-section');
+      if (!name || seen[name]) return;
+      seen[name] = true;
+      en.target._secObs && en.target._secObs.unobserve(en.target);
+      window.dataLayer.push({
+        event: 'section_view',
+        event_label: name,
+        store_name: '{{ store.slug }}',
+        store_area: '{{ store.region }}',
+        brand: 'korea',
+        channel: 'default'
+      });
+      if (typeof window.clarity === 'function') { try { window.clarity('event', 'section_' + name); } catch (e) {} }
+    });
+  }
+  // 通常セクション：上端が画面の上70%に入った時点で到達（縦長セクションでも発火する）
+  var io = new IntersectionObserver(onSeen, { threshold: 0, rootMargin: '0px 0px -30% 0px' });
+  // フッター：ページ最下部で上70%まで上がらないため、少しでも見えたら到達
+  var ioEnd = new IntersectionObserver(onSeen, { threshold: 0 });
+  document.querySelectorAll('[data-section]').forEach(function(el){
+    if (el.tagName === 'FOOTER') { el._secObs = ioEnd; ioEnd.observe(el); }
+    else if (el.offsetParent !== null) { el._secObs = io; io.observe(el); }
+  });
 })();
 </script>
 <!-- 構造化データ: Google検索に営業時間・住所・価格帯・メニューを出すため -->
