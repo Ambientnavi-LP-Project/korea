@@ -49,7 +49,7 @@ module.exports = {
       // ===== 予約・地図 ===== ★あとで差し替え
       reserve_system: "tablecheck",  // "tablecheck" | "form"
       tablecheck_url: "",       // 空 → 予約ボタンが電話リンクになります
-      maps_link: "",
+      maps_link: "https://maps.google.com/maps?cid=9478720277123423961",   // GB（Googleマップ）の店舗ページ。12/21追加
       maps_embed: "",
 
       // ===== 店舗情報 ===== ★あとで差し替え
@@ -135,7 +135,7 @@ module.exports = {
       // ===== 予約・地図 ===== ★あとで差し替え
       reserve_system: "tablecheck",  // "tablecheck" | "form"
       tablecheck_url: "",
-      maps_link: "",
+      maps_link: "https://maps.google.com/maps?cid=12371497582719725843",   // GB（Googleマップ）の店舗ページ。12/21追加
       maps_embed: "",
 
       // ===== 店舗情報 ===== ★あとで差し替え
