@@ -22,6 +22,15 @@ eleventyComputed:
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>{{ store.name_full_en }}</title>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({
+    store_name: '{{ store.slug }}',
+    store_area: '{{ store.region }}',
+    brand: 'korea',
+    channel: 'default'
+  });
+</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
